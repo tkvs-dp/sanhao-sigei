@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三好四給｜一盞燈，到天亮</title>
+<meta name="description" content="做好事、說好話、存好心；給人信心、給人歡喜、給人希望、給人方便。七件小事，從一盞燈走到天亮。">
+<meta name="theme-color" content="#05060f">
+<meta property="og:title" content="三好四給｜一盞燈，到天亮">
+<meta property="og:description" content="七件小事，從一盞燈走到天亮。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+
+<!--
+  嗨，打開原始碼的你：歡迎。
+  畫面上的字很少，因為我們想讓光、花和種子自己說話；
+  「它是怎麼做的」，都寫在原始碼的註解裡。
+  這個網站沒有框架、沒有打包工具，只有 HTML、CSS、JavaScript 三種檔案。
+-->
+
+<script>
+/* 在畫面出現之前，先把你上次選的「方便設定」套回來，才不會閃一下。 */
+(function () {
+  var d = document.documentElement;
+  d.classList.add('js');
+  // 先聽系統的：你的裝置如果說「少一點動畫」，就照辦
+  var sys = false;
+  try { sys = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+  if (sys) d.classList.add('rm');
+  try {
+    var fs = localStorage.getItem('sg.font');
+    if (fs) d.style.setProperty('--fs', fs);
+    if (localStorage.getItem('sg.contrast') === 'on') d.classList.add('hc');
+    var m = localStorage.getItem('sg.motion');
+    if (m === 'reduce') d.classList.add('rm');
+    if (m === 'full') d.classList.remove('rm');
+  } catch (e) { /* 無痕模式讀不到設定也沒關係，用預設值就好 */ }
+})();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#do">跳過開場</a>
+
+<!-- 天空：一整條從深夜到白天的漸層，由 JS 依各段位置畫出來 -->
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+<!-- 光點：一張固定在畫面上的 WebGL 畫布，夾在天空和文字中間 -->
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
+
+<header class="bar" id="bar">
+  <a class="bar__mark" href="#top" aria-label="三好四給，回到開頭"><i class="bar__dot" aria-hidden="true"></i>三好四給</a>
+  <div class="bar__tools">
+    <button class="pill" id="soundBtn" type="button" aria-pressed="false">聲音：關</button>
+    <a class="pill" href="#ease">方便設定</a>
+  </div>
+  <div class="bar__progress" aria-hidden="true"><i id="progress"></i></div>
+</header>
+
+<main id="main">
+
+<!-- ═══════════ 開場：一點光 ═══════════
+     畫面上只有黑暗和一點光。不用解釋，按住它就懂了。 -->
+<section class="hero night" id="top" data-sky="#05060f" data-day="0">
+  <h1 class="hero__title" id="heroTitle"><span>三好</span><span>四給</span></h1>
+  <div class="hero__stage" id="heroStage" aria-hidden="true"></div>
+
+  <div class="hero__pre" id="heroPre">
+    <button class="ember" id="ember" type="button" aria-label="按住，點亮這一點光（鍵盤按 Enter）">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ember__track" cx="60" cy="60" r="54"/><circle class="ember__ring" id="emberRing" cx="60" cy="60" r="54" pathLength="1"/></svg>
+      <span class="ember__label" aria-hidden="true">按住</span>
+    </button>
+    <p class="hero__hint" id="emberHint" aria-live="polite"></p>
+  </div>
+
+  <div class="hero__post" id="heroPost">
+    <p class="hero__three"><span>做好事</span><span>說好話</span><span>存好心</span></p>
+    <p class="hero__four"><span>給人信心</span><span>給人歡喜</span><span>給人希望</span><span>給人方便</span></p>
+    <a class="hero__cue" href="#do" aria-label="往下"><i aria-hidden="true"></i></a>
+  </div>
+</section>
+
+<!-- ═══════════ 三好・其一：做好事 ═══════════
+     每選一件，夜空就多一顆星（見 app.js 的 countLamps）。 -->
+<section class="act night" id="do" data-sky="#080a1c" data-day="0">
+  <div class="act__head">
+    <p class="kicker">三好・其一<i>身</i></p>
+    <h2 class="vtitle">做好事</h2>
+  </div>
+  <div class="act__text">
+    <p class="lead reveal">好事不用大，<br>順手就是。</p>
+  </div>
+  <div class="act__stage reveal">
+    <p class="stage__q">今天，我願意——</p>
+    <ul class="deeds" id="deeds">
+      <li><button type="button" aria-pressed="false"><i aria-hidden="true"></i><span>工具歸位</span></button></li>
+      <li><button type="button" aria-pressed="false"><i aria-hidden="true"></i><span>留一份講義</span></button></li>
+      <li><button type="button" aria-pressed="false"><i aria-hidden="true"></i><span>隨手關燈</span></button></li>
+      <li><button type="button" aria-pressed="false"><i aria-hidden="true"></i><span>扶起單車</span></button></li>
+      <li><button type="button" aria-pressed="false"><i aria-hidden="true"></i><span>撿起垃圾</span></button></li>
+      <li><button type="button" aria-pressed="false"><i aria-hidden="true"></i><span>傘分一半</span></button></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════ 三好・其二：說好話 ═══════════
+     帶刺的對話框是一條 96 個點的 SVG 路徑；換句話說，刺就收回去。 -->
+<section class="act act--flip night" id="say" data-sky="#0c0f2e" data-day="0">
+  <div class="act__head">
+    <p class="kicker">三好・其二<i>口</i></p>
+    <h2 class="vtitle">說好話</h2>
+  </div>
+  <div class="act__text">
+    <p class="lead reveal">同一件事，<br>換一種說法。</p>
+  </div>
+  <div class="act__stage reveal">
+    <p class="stage__q" id="sayScene"></p>
+    <div class="bubble" id="bubble" data-kind="false">
+      <svg viewBox="0 0 600 360" preserveAspectRatio="none" aria-hidden="true"><path id="bubblePath" d=""/></svg>
+      <p class="bubble__text" id="bubbleText" aria-live="polite"><span class="is-on"></span><span></span></p>
+    </div>
+    <div class="say__ctrl">
+      <button class="btn btn--gold" id="sayFlip" type="button">換句話說</button>
+      <button class="btn btn--ghost" id="sayNext" type="button" aria-label="下一個情境">下一個 →</button>
+    </div>
+    <ol class="pips" id="sayPips" aria-label="情境進度"></ol>
+  </div>
+</section>
+
+<!-- ═══════════ 三好・其三：存好心 ═══════════
+     這一段在等你「什麼都不做」：安靜五秒，躁動的光點會靜成一個「心」。 -->
+<section class="act night" id="still" data-sky="#15133c" data-day="0">
+  <div class="act__head">
+    <p class="kicker">三好・其三<i>意</i></p>
+    <h2 class="vtitle">存好心</h2>
+  </div>
+  <div class="act__text">
+    <p class="lead lead--em reveal">什麼都別做。<br>五秒。</p>
+  </div>
+  <div class="act__stage reveal">
+    <div class="still" id="stillStage">
+      <span class="still__fallback" id="stillFallback" aria-hidden="true">心</span>
+    </div>
+    <ol class="beats" id="beats" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+    <p class="stage__a" id="stillA" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- ═══════════ 轉折：天快亮了 ═══════════ -->
+<section class="turn" id="turn" data-sky="#221848,#5b2867,#b54a68,#e58a5c" data-day="0">
+  <div class="turn__inner">
+    <p class="turn__line reveal"><span class="nb"><b>三好</b>，</span><span class="nb">點亮自己。</span></p>
+    <p class="turn__line reveal"><span class="nb"><b>四給</b>，</span><span class="nb">把光交出去。</span></p>
+  </div>
+</section>
+
+<!-- ═══════════ 四給・其一：給人信心 ═══════════
+     不誇獎，只把你剛剛真的做過的事，一盞一盞亮給你看。 -->
+<section class="act act--flip day" id="faith" data-sky="#ee9a63" data-day="0.55">
+  <div class="act__head">
+    <p class="kicker">四給・其一</p>
+    <h2 class="vtitle">給人信心</h2>
+  </div>
+  <div class="act__text">
+    <p class="lead lead--em reveal" id="proofSum" role="status" aria-live="polite"></p>
+  </div>
+  <div class="act__stage reveal">
+    <div class="card">
+      <ul class="lamps" id="proof" aria-label="你做到的事"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 四給・其二：給人歡喜 ═══════════
+     只用五聲音階，怎麼點都好聽。 -->
+<section class="act day" id="joy" data-sky="#f6bd7c" data-day="0.85">
+  <div class="act__head">
+    <p class="kicker">四給・其二</p>
+    <h2 class="vtitle">給人歡喜</h2>
+  </div>
+  <div class="act__text">
+    <p class="lead reveal">歡喜，<br>不需要理由。</p>
+  </div>
+  <div class="act__stage reveal">
+    <div class="garden" id="garden" role="button" tabindex="0" aria-label="空地：點一下，開一朵花">
+      <svg id="gardenSvg" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <p class="garden__hint" id="gardenHint" aria-hidden="true">點一下</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 四給・其三：給人希望 ═══════════
+     種子跟著真實的日子長：只記下種的日期，存在你的裝置裡。第三天開花。 -->
+<section class="act act--flip day" id="hope" data-sky="#f9d9a0" data-day="1">
+  <div class="act__head">
+    <p class="kicker">四給・其三</p>
+    <h2 class="vtitle">給人希望</h2>
+  </div>
+  <div class="act__text">
+    <p class="lead reveal">種下去的，<br>會長。</p>
+  </div>
+  <div class="act__stage reveal">
+    <div class="card plot">
+      <svg class="plant" id="plant" viewBox="0 0 320 400" role="img" aria-labelledby="plantDesc">
+        <desc id="plantDesc">一株慢慢長大的植物</desc>
+        <path class="plant__soil" d="M20,372 C90,356 230,356 300,372"/>
+        <path class="plant__stem" id="plantStem" d="M160,366 C146,300 186,246 166,182 C152,136 174,104 164,70" pathLength="1"/>
+        <g id="plantLeaves"></g>
+        <g id="plantFlower"></g>
+        <ellipse class="plant__seed" id="plantSeed" cx="160" cy="366" rx="7" ry="5"/>
+      </svg>
+      <ol class="days" id="hopeDays" aria-hidden="true"><li></li><li></li><li></li></ol>
+      <p class="plot__tag" id="hopeTag" hidden></p>
+      <form class="plot__form" id="hopeForm">
+        <label class="sr" for="hopeInput">寫下一個希望（可以不寫）</label>
+        <div class="plot__row">
+          <input id="hopeInput" type="text" maxlength="24" autocomplete="off" placeholder="我希望…">
+          <button class="btn btn--ink" type="submit">種下</button>
+        </div>
+      </form>
+      <p class="plot__msg" id="hopeMsg" role="status" aria-live="polite"></p>
+      <div class="plot__ctrl">
+        <button class="link" id="hopeReset" type="button" hidden>重種</button>
+        <!-- 老師上課示範用：不必真的等三天 -->
+        <button class="link" id="hopeSkip" type="button" title="示範用：快轉一天" hidden>＋1 天</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 四給・其四：給人方便 ═══════════
+     這些開關從第一秒就在了：字級、高對比、減少動態、聲音。 -->
+<section class="act day" id="ease" data-sky="#fbeccb" data-day="1">
+  <div class="act__head">
+    <p class="kicker">四給・其四</p>
+    <h2 class="vtitle">給人方便</h2>
+  </div>
+  <div class="act__text">
+    <p class="lead reveal">替下一個人，<br>多想一步。</p>
+  </div>
+  <div class="act__stage reveal">
+    <div class="card">
+      <ul class="ease">
+        <li>
+          <b id="lblFont"><span class="ease__ico" aria-hidden="true">字</span>字級</b>
+          <div class="seg" role="group" aria-labelledby="lblFont">
+            <button type="button" data-font="1" aria-pressed="true">標準</button>
+            <button type="button" data-font="1.15" aria-pressed="false">大</button>
+            <button type="button" data-font="1.3" aria-pressed="false">特大</button>
+          </div>
+        </li>
+        <li>
+          <b id="lblHc"><span class="ease__ico ease__ico--hc" aria-hidden="true"></span>高對比</b>
+          <button class="switch" id="hcBtn" type="button" role="switch" aria-checked="false" aria-labelledby="lblHc"><i></i></button>
+        </li>
+        <li>
+          <b id="lblRm"><span class="ease__ico ease__ico--rm" aria-hidden="true"></span>減少動態</b>
+          <button class="switch" id="rmBtn" type="button" role="switch" aria-checked="false" aria-labelledby="lblRm"><i></i></button>
+        </li>
+        <li>
+          <b id="lblSnd"><span class="ease__ico" aria-hidden="true">♪</span>聲音</b>
+          <button class="switch" id="sndBtn" type="button" role="switch" aria-checked="false" aria-labelledby="lblSnd"><i></i></button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 終章：把光交出去 ═══════════ -->
+<section class="pass day" id="pass" data-sky="#fbf5e6" data-day="1">
+  <div class="pass__head">
+    <p class="kicker">天亮了</p>
+    <h2 class="pass__title reveal">把光交出去</h2>
+    <p class="lead reveal"><span class="nb">點亮另一盞燈，</span><span class="nb">自己的光不會變少。</span></p>
+  </div>
+
+  <div class="pass__grid">
+    <div class="card maker reveal">
+      <form id="cardForm" class="maker__form">
+        <label>給誰<input id="cTo" type="text" maxlength="10" autocomplete="off" placeholder="名字"></label>
+        <label>一句好話<textarea id="cMsg" rows="3" maxlength="44" placeholder="自己寫，或挑一句"></textarea></label>
+        <div class="chips" id="cChips" role="group" aria-label="好話範例">
+          <button type="button">謝謝你，那天幫了我一把。</button>
+          <button type="button">你認真的樣子，我都有看到。</button>
+          <button type="button">慢慢來，我等你。</button>
+        </div>
+        <label>署名<input id="cFrom" type="text" maxlength="10" autocomplete="off" placeholder="可以不寫"></label>
+        <fieldset class="seg seg--wide">
+          <legend>天色</legend>
+          <label><input type="radio" name="cStyle" value="night" checked><span>深夜</span></label>
+          <label><input type="radio" name="cStyle" value="dawn"><span>清晨</span></label>
+          <label><input type="radio" name="cStyle" value="day"><span>白天</span></label>
+        </fieldset>
+      </form>
+    </div>
+
+    <div class="preview reveal">
+      <canvas id="cardCanvas" width="1080" height="1350" role="img" aria-label="好話卡預覽"></canvas>
+      <div class="preview__ctrl">
+        <button class="btn btn--ink" id="cardSave" type="button">下載</button>
+        <button class="btn btn--ghost" id="cardShare" type="button" hidden>分享</button>
+      </div>
+      <p class="note" id="cardNote" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="week reveal">
+    <h3>七日練習</h3>
+    <ol class="week__list" id="week">
+      <li><label><input type="checkbox"><span class="week__day">一</span><span class="week__what"><b>做好事</b>把一樣東西歸回原位</span></label></li>
+      <li><label><input type="checkbox"><span class="week__day">二</span><span class="week__what"><b>說好話</b>具體稱讚一個人</span></label></li>
+      <li><label><input type="checkbox"><span class="week__day">三</span><span class="week__what"><b>存好心</b>生氣前，先靜五秒</span></label></li>
+      <li><label><input type="checkbox"><span class="week__day">四</span><span class="week__what"><b>給人信心</b>「你上次做得很好。」</span></label></li>
+      <li><label><input type="checkbox"><span class="week__day">五</span><span class="week__what"><b>給人歡喜</b>讓一個人笑一次</span></label></li>
+      <li><label><input type="checkbox"><span class="week__day">六</span><span class="week__what"><b>給人希望</b>「再試一次，我陪你。」</span></label></li>
+      <li><label><input type="checkbox"><span class="week__day">日</span><span class="week__what"><b>給人方便</b>替下一個人多想一步</span></label></li>
+    </ol>
+    <p class="week__msg" id="weekMsg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="pass__end reveal">
+    <i class="pass__dot" id="endDot" aria-hidden="true"></i>
+    <p><span class="nb">去當別人的</span><span class="nb">那一點光。</span></p>
+  </div>
+</section>
+
+</main>
+
+<!-- 章節導覽放在內容後面：用鍵盤的人按 Tab 時，才不用先經過十個連結 -->
+<nav class="rail" id="rail" aria-label="章節">
+  <ol>
+    <li><a href="#top"><b>點燈</b></a></li>
+    <li><a href="#do"><b>做好事</b></a></li>
+    <li><a href="#say"><b>說好話</b></a></li>
+    <li><a href="#still"><b>存好心</b></a></li>
+    <li><a href="#turn"><b>天快亮了</b></a></li>
+    <li><a href="#faith"><b>給人信心</b></a></li>
+    <li><a href="#joy"><b>給人歡喜</b></a></li>
+    <li><a href="#hope"><b>給人希望</b></a></li>
+    <li><a href="#ease"><b>給人方便</b></a></li>
+    <li><a href="#pass"><b>把光交出去</b></a></li>
+  </ol>
+</nav>
+
+<footer class="foot day">
+  <p>「三好四給」由佛光山開山星雲大師倡導。本站文案皆為原創，非引述原話。</p>
+  <p>字型 Noto Serif TC（OFL 1.1）・不使用 cookie・不連線第三方・<a href="#top">回到那一點光</a></p>
+</footer>
+
+<script src="js/glyphs.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
